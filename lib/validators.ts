@@ -27,7 +27,7 @@ export const serviceSchema = z.object({
   id: safeText(80), slug: z.string().regex(/^[a-z0-9-]{2,100}$/), name: safeText(120), description: safeText(1000),
   durationMinutes: z.number().int().min(15).max(360), priceRupees: z.number().min(0).max(1000000), mode: safeText(40),
   active: z.boolean(), sortOrder: z.number().int().min(0).max(100),
-  externalPaymentUrl: z.union([z.literal(""), z.string().url().refine((url) => url.startsWith("https://"))]).optional(),
+  externalPaymentUrl: z.union([z.literal(""), z.string().url().refine((url) => url.startsWith("https://"))]).nullish(),
 });
 const textListSchema = <T extends z.ZodTypeAny>(item: T, max: number) => z.array(item).max(max);
 export const contentSchema = z.object({
