@@ -8,6 +8,11 @@ import { isPublicIntakeEnabled } from "@/lib/intake-status";
 export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   if (!isPublicIntakeEnabled()) return NextResponse.json({ error: "Feedback submissions are temporarily closed." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try { if (new URL(origin).origin !== new URL(request.url).origin) return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403, headers: { "Cache-Control": "no-store" } }); }
+    catch { return NextResponse.json({ error: "Invalid request origin." }, { status: 403, headers: { "Cache-Control": "no-store" } }); }
+  }
   const length = Number(request.headers.get("content-length") || 0);
   if (length > 10_000) return NextResponse.json({ error: "Feedback is too long." }, { status: 413 });
   let body: unknown;

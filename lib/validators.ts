@@ -41,5 +41,5 @@ export const contentSchema = z.object({
 export const bookingStatusSchema = z.object({ id: z.string().uuid(), status: z.enum(["CONFIRMED", "CANCELLED", "COMPLETED"]) });
 export const postSchema = z.object({ id: safeText(80), slug: z.string().regex(/^[a-z0-9-]{2,100}$/), title: safeText(180), excerpt: z.string().max(500), body: safeText(12000), videoUrl: z.string().max(300), published: z.boolean(), createdAt: z.string().max(50).optional() });
 export const postsSchema = z.array(postSchema).max(100);
-export const feedbackSchema = z.object({ name: safeText(100), contact: z.string().max(160).default(""), review: safeText(1200), rating: z.number().int().min(1).max(5), consentToPublish: z.literal(true), website: z.string().max(200).default("") });
+export const feedbackSchema = z.object({ name: safeText(100), contact: z.string().max(160).default(""), review: safeText(1200), rating: z.number().int().min(1).max(5), consentToPublish: z.boolean().default(false), website: z.string().max(200).default("") });
 export const paymentSchema = z.object({ customerId: safeText(80), bookingId: z.string().max(80).optional().default(""), amountRupees: z.number().int().min(1).max(1000000), method: z.enum(["UPI", "CASH", "OTHER"]), reference: z.string().max(100).default(""), note: z.string().max(500).default(""), status: z.literal("PENDING").default("PENDING") });

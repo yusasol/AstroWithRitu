@@ -25,6 +25,23 @@ export async function encryptIntake(value: unknown): Promise<string> {
   return btoa(String.fromCharCode(...payload));
 }
 
+const paymentNotePrefix = "enc:v1:";
+
+export async function encryptPaymentNote(note: string): Promise<string> {
+  if (!note) return "";
+  return `${paymentNotePrefix}${await encryptIntake({ note })}`;
+}
+
+// Notes saved before encryption have no prefix. A failed decrypt of a prefixed
+// value must not be treated as plaintext, or a wrong key would overwrite it.
+export async function readPaymentNote(stored: string): Promise<{ note: string; legacy: boolean }> {
+  if (!stored) return { note: "", legacy: false };
+  if (!stored.startsWith(paymentNotePrefix)) return { note: stored, legacy: true };
+  const value = await decryptIntake(stored.slice(paymentNotePrefix.length));
+  if (typeof value.note !== "string") throw new Error("Payment note could not be read.");
+  return { note: value.note, legacy: false };
+}
+
 export async function decryptIntake(value: string): Promise<Record<string, unknown>> {
   const key = await crypto.subtle.importKey("raw", getKeyBytes(), "AES-GCM", false, ["decrypt"]);
   const payload = Uint8Array.from(atob(value), (character) => character.charCodeAt(0));

@@ -5,7 +5,7 @@ A custom full-stack consultation website for Ritu Asthana. Stack: React/TypeScri
 ## Features
 
 - Configurable profile, services, FAQs, policies, availability, blog and social links
-- In-person consultation requests and customer/payment ledger
+- Telephone consultation requests and customer/payment ledger
 - AES-GCM encrypted customer contact, birth details and UPI references; HMAC contact matching
 - Owner-only admin. Production checks a Cloudflare Access JWT and `ADMIN_EMAIL`
 - YouTube playback and Instagram profile links

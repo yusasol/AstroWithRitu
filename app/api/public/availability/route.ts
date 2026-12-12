@@ -20,11 +20,9 @@ export async function GET(request: Request) {
     const day = new Date(`${date}T12:00:00Z`).getUTCDay();
     const slots = await getDb().select({ time: availabilitySlots.localTime }).from(availabilitySlots)
       .where(and(eq(availabilitySlots.weekday, day), eq(availabilitySlots.active, true))).all();
-    const taken = await getDb().select({ time: bookings.sessionTime }).from(bookings)
-      .where(and(eq(bookings.sessionDate, date), eq(bookings.status, "REQUESTED"))).all();
     const confirmed = await getDb().select({ time: bookings.sessionTime }).from(bookings)
       .where(and(eq(bookings.sessionDate, date), eq(bookings.status, "CONFIRMED"))).all();
-    const occupied = new Set([...taken, ...confirmed].map((row) => row.time));
+    const occupied = new Set(confirmed.map((row) => row.time));
     return NextResponse.json({ times: slots.map((slot) => slot.time).filter((time) => !occupied.has(time)) }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "Availability is temporarily unavailable.", times: [] }, { status: 503 });

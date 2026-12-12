@@ -4,7 +4,9 @@ Review date: 23 November 2026
 
 ## Current launch posture
 
-The Site can be published as a public informational page. Public appointment and feedback submission remain disabled until Ritu's privacy contact, retention period, verified contact details, fees, payment instructions and offline location are configured. `PUBLIC_INTAKE_ENABLED` must remain unset/false until those launch gates are complete. The local development preview permits submissions only when Vite development mode and `LOCAL_DEV=true` are both active.
+The Site can be published as a public informational page. Consultations are by telephone. The monitored privacy contact is `admin@astrowithritu.com`, and the practice telephone number is `+91 92141 95430`. Public appointment and feedback submission remain disabled until a retention period, fees, and cancellation or refund terms are set. `PUBLIC_INTAKE_ENABLED` must remain unset/false until those launch gates are complete. The local development preview permits submissions only when Vite development mode and `LOCAL_DEV=true` are both active.
+
+Payment notes written before encryption are plaintext. The first owner read of the payment ledger rewrites an unprefixed note to `enc:v1:` ciphertext using the intake key. A prefixed note that cannot be decrypted is left unchanged. Removing a customer's personal details is not complete erasure. Birth details, contact details, payment notes, and the UTR are removed. Amount, method, status, and dates stay on a redacted customer shell because no retention period has been chosen and there is no decided reason to keep the UTR. Saved service rows change from `In person` or `Online` to `Telephone` only when `drizzle/0004_telephone_service_mode.sql` is applied, not because the seed default changed. Retention period, fees, and cancellation or refund terms are still unset and must not be invented.
 
 ## Security controls implemented
 
@@ -20,7 +22,7 @@ The Site can be published as a public informational page. Public appointment and
 
 1. Publish Ritu's valid privacy contact and business contact details.
 2. Set and follow a specific retention schedule, including a process for access/correction/deletion requests.
-3. Confirm consultation fees, appointment hours/location, cancellation/reschedule/refund terms, and UPI ID before entering them in the admin.
+3. Confirm consultation fees, appointment hours, cancellation/reschedule/refund terms, and UPI ID before entering them in the admin. Consultations are by telephone.
 4. Configure Cloudflare edge rate limiting or an equivalent anti-abuse control for booking and feedback endpoints before setting `PUBLIC_INTAKE_ENABLED=true`.
 5. Review the full privacy/consumer terms with an India-qualified professional. This implementation is a technical review, not a legal opinion or certification.
 6. Set the production `INTAKE_ENCRYPTION_KEY` as a secret and keep a secure recovery copy. Rotating it without re-encrypting existing rows makes stored intake unreadable.

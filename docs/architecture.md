@@ -9,7 +9,7 @@
 - **Validation:** Zod schemas in `lib/validators.ts` are shared at the API boundary.
 - **Sensitive booking intake:** AES-GCM through Web Crypto. Cipher key exists only as a runtime secret.
 
-The site uses separate modules for database schema, seed data, content queries, validation, encryption, owner authorization, page components and API routes. The `/admin` page is server-gated and its APIs repeat the owner check; production authorization uses the trusted Site identity header.
+The site uses separate modules for database schema, seed data, content queries, validation, encryption, owner authorization, page components and API routes. The `/admin` pages are server-gated and their APIs repeat the owner check. Production authorization verifies the Cloudflare Access JWT in `Cf-Access-Jwt-Assertion` and allows only `ADMIN_EMAIL`. The Access email header is not accepted as identity.
 
 ## Data boundaries
 

@@ -50,6 +50,9 @@ export async function POST(request: Request) {
     const validSlot = await db.select({ id: availabilitySlots.id }).from(availabilitySlots)
       .where(and(eq(availabilitySlots.weekday, weekday), eq(availabilitySlots.localTime, value.sessionTime), eq(availabilitySlots.active, true))).limit(1).all();
     if (!validSlot.length) return NextResponse.json({ error: "That time is not available. Choose another slot." }, { status: 409 });
+    const confirmed = await db.select({ id: bookings.id }).from(bookings)
+      .where(and(eq(bookings.sessionDate, value.sessionDate), eq(bookings.sessionTime, value.sessionTime), eq(bookings.status, "CONFIRMED"))).limit(1).all();
+    if (confirmed.length) return NextResponse.json({ error: "That time is already confirmed. Please select another time." }, { status: 409 });
     const encryptedPayload = await encryptIntake({
       name: value.name, contact: value.contact, birthDate: value.birthDate,
       birthTime: value.timeUnknown ? null : value.birthTime, birthTimeUnknown: value.timeUnknown,
@@ -65,7 +68,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ reference: `AR-${id.slice(0, 8).toUpperCase()}`, status: "REQUESTED" }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message.includes("UNIQUE") || message.includes("unique")) return NextResponse.json({ error: "That slot was just requested. Please select another time." }, { status: 409 });
+    if (message.includes("UNIQUE") || message.includes("unique")) return NextResponse.json({ error: "That time is already confirmed. Please select another time." }, { status: 409 });
     return NextResponse.json({ error: "Your request could not be saved. Please try again later." }, { status: 500 });
   }
 }

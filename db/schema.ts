@@ -125,6 +125,6 @@ export const bookings = sqliteTable("booking_requests", {
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 }, (table) => [
   index("booking_requests_date_status_idx").on(table.sessionDate, table.status),
-  uniqueIndex("booking_requests_active_slot_unique").on(table.sessionDate, table.sessionTime).where(sql`${table.status} IN ('REQUESTED', 'CONFIRMED')`),
+  uniqueIndex("booking_requests_active_slot_unique").on(table.sessionDate, table.sessionTime).where(sql`${table.status} = 'CONFIRMED'`),
 ]);
 
